@@ -12,7 +12,7 @@ using LinearAlgebra
          [51, 52, 53, 54, 55, 56];; 
          [61, 62, 63, 64, 65, 66] 
          ] |> x -> Complex.(x)
-    A = @static if VERSION < v"1.9"
+    @static if VERSION < v"1.9"
         A = reshape(A, 6, 6)
     end
     A = @static VERSION < v"1.9" ? TouchstoneParser.stack([A, A]) : stack([A, A])

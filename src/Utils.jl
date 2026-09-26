@@ -15,14 +15,12 @@
     end
 end
 
-
-
 to_values(a, b, ::Val{:MA}) = a * cis(deg2rad(b)) #Complex(a * cos(deg2rad(b)), -a * sin(deg2rad(b)))
 to_values(a, b, ::Val{:DB}) = 10.0^(a/20.0) * cis(deg2rad(b)) #Complex(10.0^(a/20.0) * cos(deg2rad(b)), 10.0^(a/20.0) * sin(deg2rad(b)))
 to_values(a, b, ::Val{:RI}) = Complex(a, b)
 
 function find_units(line) 
-    a = match(r"(?<A>KHZ|MHZ|GHZ|THZ)", line)
+    a = match(r"(?<A>HZ|KHZ|MHZ|GHZ|THZ)", line)
     #!isnothing(a) ? (return Symbol(something(a)[:A])) : (return :GHZ)
     return !isnothing(a) ? Symbol(something(a)[:A]) : :GHZ
 end
