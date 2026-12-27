@@ -30,7 +30,7 @@ Write a Touchstone file named “filename” using the format specified in the n
 - comments: Vector of comments to write at the top of the file.
 """
 function write_touchstone(filename, F, A, z0; version = "", default_comments = true, default_date = true,
-    matrixformat = :FULL, twoportorder = "12_21", noise_data = nothing, noise_f = nothing, 
+    matrixformat = :FULL, twoportorder = "21_12", noise_data = nothing, noise_f = nothing, 
     funit = :GHz, ptype = :S, format = :MA, mixed_mode_order = "", comments = String[])
 
     if !isa(z0, AbstractArray)
@@ -82,7 +82,8 @@ function write_touchstone(filename, F, A, z0; version = "", default_comments = t
             z0 = repeat(z0, nports)
         end
             write(io, "[Reference] ", join(z0, " "), "\n")
-
+            
+        matrixformat === :FULL || write(io, "[Matrix Format] ", matrixformat, "\n")
         if !isempty(mixed_mode_order)
             write(io, "[Mixed-Mode Order]", mixed_mode_order, "\n")
         end
@@ -141,7 +142,7 @@ function write_touchstone(filename, F, A, z0; version = "", default_comments = t
                 if !((matrixformat === :UPPER) & (idp.I[1] >= idp.I[2]))
                     write(io, "\n                     ")
                 end
-            elseif (idp.I[2] == sA[2]) & (idp.I[1] < sA[1])
+            elseif (nports > 2) & (idp.I[2] == sA[2]) & (idp.I[1] < sA[1])
                 if !((matrixformat === :LOWER) & (idp.I[1] < idp.I[2]))
                     write(io, "\n                     ")
                 else
@@ -149,7 +150,7 @@ function write_touchstone(filename, F, A, z0; version = "", default_comments = t
                         write(io, "\n                     ")
                     end
                 end
-            elseif (nports > 2) & (idp.I[2] == sA[2]) & (idp.I[1] == sA[1])
+            elseif (idp.I[2] == sA[2]) & (idp.I[1] == sA[1])
                 write(io, "\n")
             else
                 (idp.I[2]) % 4 == 0 && write(io, "\n")
