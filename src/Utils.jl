@@ -76,7 +76,7 @@ function line_to_matrix(line_buffer, ts)
         s =  Int(sqrt(n)) 
         mvals = reshape(values, s, s)
     end
-    if (ts.twoport_order == "12_21") & (ts.n_ports == 2)
+    if !(ts.n_ports == 2 && ts.twoport_order == "21_12")
         mvals = permutedims(mvals)
     end
     return mvals

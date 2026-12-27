@@ -23,20 +23,21 @@ Write a Touchstone file named “filename” using the format specified in the n
 - funit: Default to `:GHz`. Must be a Symbol.
 - ptype: Default to `:S`. Must be a Symbol.
 - matrixformat: Default to `:FULL`. Can also be `:UPPER` or `:LOWER`.
-- twoportorder: Default to `"12_21`. The other option is "21_12".
+- twoportorder: Default to `"21_12`. The other option is "12_21".
 - noise_f: Default to `nothing`. Should be a Vector for each noise data.
 - noise_data: Default to `nothing`. Should be the noise data.
 - mixed_mode_order: Default to `""`.
+- comments: Vector of comments to write at the top of the file.
 """
 function write_touchstone(filename, F, A, z0; version = "", default_comments = true, default_date = true,
     matrixformat = :FULL, twoportorder = "12_21", noise_data = nothing, noise_f = nothing, 
-    funit = :GHz, ptype = :S, format = :MA, mixed_mode_order = "")
+    funit = :GHz, ptype = :S, format = :MA, mixed_mode_order = "", comments = String[])
 
     if !isa(z0, AbstractArray)
         z0 = [z0]
     end
 
-    nports = size(A,1)
+    nports = ndims(A) == 3 ? size(A, 1) : size(A[1], 1)
 
     # Check filename extension
     extension = split(filename, ".")[end]
@@ -61,12 +62,13 @@ function write_touchstone(filename, F, A, z0; version = "", default_comments = t
     default_comments && write(io, "! Touchstone file created with TouchstoneParser.jl\n")
     default_date && write(io, "! Created on $(Dates.format(now(), "EEEE d U yyyy, HH:MM:SS")) \n")
     default_date && write(io, "! ", string(nports), "-port ", string(ptype),"-parameter data\n")
+    for comment in comments, line in split(comment, '\n')
+        write(io, "! ", line, "\n")
+    end
 
     if version > "2"
         write(io, "[Version] ", version, "\n")
     end
-
-    
 
     if version > "2"
         write(io, "# ", funit, " ", ptype, " ", format, "  R ", string(z0[1]), "\n")
@@ -102,8 +104,10 @@ function write_touchstone(filename, F, A, z0; version = "", default_comments = t
     @assert lenF == lenA "Missmatch dimensions of frequency and data"
 
     for (frequency, parameters) in zip(F, M)
-        write(io, @sprintf("%.5f              ", frequency))
-        parameters = transpose(parameters)
+        write(io, @sprintf("%-20.9f ", frequency))
+        if nports == 2 && (version < "2" || twoportorder == "21_12")
+            parameters = transpose(parameters)
+        end
         for idp_ in CartesianIndices(parameters)
             idp = CartesianIndex(idp_.I[2], idp_.I[1])
             p = parameters[idp]
@@ -145,7 +149,7 @@ function write_touchstone(filename, F, A, z0; version = "", default_comments = t
                         write(io, "\n                     ")
                     end
                 end
-            elseif (idp.I[2] == sA[2]) & (idp.I[1] == sA[1])
+            elseif (nports > 2) & (idp.I[2] == sA[2]) & (idp.I[1] == sA[1])
                 write(io, "\n")
             else
                 (idp.I[2]) % 4 == 0 && write(io, "\n")

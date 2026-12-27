@@ -197,3 +197,14 @@ end
     end
     @test (@static VERSION < v"1.9" ? TouchstoneParser.stack(m1) : stack(m1)) == m2
 end
+
+@testset "s3p" begin
+    write("order.s3p", "# GHz S RI R 50\n1 11 0 12 0 13 0\n21 0 22 0 23 0\n31 0 32 0 33 0\n" *
+                   "2 11 0 12 0 13 0\n21 0 22 0 23 0\n31 0 32 0 33 0\n")
+    @test read_touchstone("order.s3p").data[:, :, 1] == [11 12 13; 21 22 23; 31 32 33]
+end
+
+@testset "s2p" begin
+    write("order.s2p", "# GHz S RI R 50\n1 11 0 21 0 12 0 22 0\n2 11 0 21 0 12 0 22 0\n")
+    @test read_touchstone("order.s2p").data[:, :, 1] == [11 12; 21 22]
+end
